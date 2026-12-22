@@ -159,6 +159,10 @@ add_executable(test_cbf_certificate_p02 tests/test_cbf_certificate_p02.cpp)
 target_link_libraries(test_cbf_certificate_p02 PRIVATE ics_guard OpenSSL::Crypto)
 add_test(NAME TestCbfCertificateP02 COMMAND test_cbf_certificate_p02)
 
+add_executable(test_ttb_quarantine_a5_b3 tests/test_ttb_quarantine_a5_b3.cpp)
+target_link_libraries(test_ttb_quarantine_a5_b3 PRIVATE ics_guard)
+add_test(NAME TestTtbQuarantineA5B3 COMMAND test_ttb_quarantine_a5_b3)
+
 add_executable(test_plugin tests/test_sentinel_plugin.cpp)
 target_link_libraries(test_plugin PRIVATE
     ics_guard
