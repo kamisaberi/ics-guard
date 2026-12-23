@@ -2,6 +2,9 @@
 
 #include "sentinel/sdk/abi.hpp"
 #include "ics_guard/ics_guard.hpp"
+#if defined(SENTINEL_HAS_CENTURY_PILLARS)
+#include <century/cartridge_dispatch.hpp>
+#endif
 #include <algorithm>
 #include <cstring>
 #include <memory>
@@ -10,6 +13,28 @@
 
 static const SentinelHostInterface *g_host = nullptr;
 static std::unique_ptr<ics_guard::pipeline::GuardEngine> g_guard_engine;
+
+#if defined(SENTINEL_HAS_CENTURY_PILLARS)
+namespace {
+constexpr uint32_t kMagicHvdc = 0x48564443U; // "HVDC" LE (P31 legacy wire)
+constexpr uint32_t kMagicSync = 0x53594E43U; // "SYNC" LE (P41 legacy wire)
+constexpr size_t   kHvdcFrameLen = 4U + 5U * sizeof(double);
+constexpr size_t   kSyncFrameLen = 4U + 3U * sizeof(double);
+constexpr uint32_t kRuleMalformedCart = 0xCA01U;
+
+inline void set_century_drop(SentinelDissectorResult &res,
+                             uint32_t rule_id,
+                             uint32_t score,
+                             const char *name) noexcept
+{
+    res.verdict = SENTINEL_VERDICT_KERNEL_DROP;
+    res.rule_id = rule_id;
+    res.threat_score = score;
+    std::strncpy(res.threat_name, name, sizeof(res.threat_name) - 1U);
+    res.threat_name[sizeof(res.threat_name) - 1U] = '\0';
+}
+} // namespace
+#endif
 
 static int plugin_init(const SentinelHostInterface *host_iface)
 {
@@ -20,7 +45,7 @@ static int plugin_init(const SentinelHostInterface *host_iface)
     if (g_host && g_host->log_message)
     {
         g_host->log_message(1, "ICSGuard",
-                            "Industrial SCADA & OT Telecontrol Defense Plugin Initialized (< 120 ns SLA).");
+                            "Industrial SCADA, OT Telecontrol & Century Energy Plugin Initialized (< 120 ns SLA).");
     }
     return 0;
 }
@@ -40,7 +65,85 @@ static SentinelDissectorResult plugin_dissect(const SentinelRawPacket *packet)
     res.semantic_tags = 0;
     res.threat_name[0] = '\0';
 
-    if (!packet || !packet->data || packet->length < 6 || !g_guard_engine)
+    if (!packet || !packet->data || !g_guard_engine)
+    {
+        return res;
+    }
+
+#if defined(SENTINEL_HAS_CENTURY_PILLARS)
+    namespace cd = sentinel::century::dispatch;
+    if (packet->length >= 4U)
+    {
+        const uint32_t magic = cd::read_u32_le(packet->data);
+        if (magic == cd::kCartMagic)
+        {
+            cd::DecodedFrame frame{};
+            const auto ds = cd::decode_cart_frame(packet->data, packet->length, frame);
+            if (ds == cd::DecodeStatus::MALFORMED)
+            {
+                set_century_drop(res, kRuleMalformedCart, 950U, "ICS_MALFORMED_CART_FRAME");
+                return res;
+            }
+            bool safe = false;
+            if (cd::dispatch_ics_pillars(frame, safe))
+            {
+                if (!safe)
+                {
+                    set_century_drop(res, frame.pillar_id, 990U, "ICS_PILLAR_INVARIANT_BREACH");
+                    if (g_host && g_host->emit_metric_counter)
+                    {
+                        g_host->emit_metric_counter("ics_century_pillar_trips", 1ULL);
+                    }
+                }
+            }
+            return res;
+        }
+        if (magic == kMagicHvdc)
+        {
+            if (packet->length < kHvdcFrameLen)
+            {
+                set_century_drop(res, 0x3141U, 950U, "P31_TRUNCATED_HVDC_FRAME");
+                return res;
+            }
+            if (!sentinel::century::tier1::p31_hvdc_lyapunov_safe(
+                    cd::read_f64_le(packet->data + 4U),
+                    cd::read_f64_le(packet->data + 12U),
+                    cd::read_f64_le(packet->data + 20U),
+                    cd::read_f64_le(packet->data + 28U),
+                    cd::read_f64_le(packet->data + 36U)))
+            {
+                set_century_drop(res, 0x0031U, 990U, "P31_HVDC_LYAPUNOV_BREACH");
+                if (g_host && g_host->emit_metric_counter)
+                {
+                    g_host->emit_metric_counter("hvdc_lyapunov_trips", 1ULL);
+                }
+            }
+            return res;
+        }
+        if (magic == kMagicSync)
+        {
+            if (packet->length < kSyncFrameLen)
+            {
+                set_century_drop(res, 0x3141U, 950U, "P41_TRUNCATED_SYNC_FRAME");
+                return res;
+            }
+            if (!sentinel::century::tier4::p41_synchrocheck_safe(
+                    cd::read_f64_le(packet->data + 4U),
+                    cd::read_f64_le(packet->data + 12U),
+                    cd::read_f64_le(packet->data + 20U)))
+            {
+                set_century_drop(res, 0x0041U, 985U, "P41_SYNCHROCHECK_BREACH");
+                if (g_host && g_host->emit_metric_counter)
+                {
+                    g_host->emit_metric_counter("synchrocheck_trips", 1ULL);
+                }
+            }
+            return res;
+        }
+    }
+#endif
+
+    if (packet->length < 6)
     {
         return res;
     }
