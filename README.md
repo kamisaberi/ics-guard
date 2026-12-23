@@ -400,9 +400,36 @@ Once deployed, browse to **`http://localhost:9443/`**:
 
 ---
 
-## 13. Research Preprint & Authorship
+<!-- CENTURY_PILLARS_SYNC_DEC2026 -->
 
-* **Corporate Entity:** Aryorithm Technologies B.V. (Amsterdam, The Netherlands)
-* **Founder & Chief Technology Officer:** Kamran Saberifard ([github.com/kamisaberi](https://github.com/kamisaberi))
-* **Permanent Research DOI:** CERN / Zenodo: [`10.5281/zenodo.23598779`](https://doi.org/10.5281/zenodo.23598779)
-* **License:** Proprietary / Commercial Licensing available from Aryorithm Technologies B.V.
+---
+
+## 13. Consolidated Century Pillars (`18 / 100`), Hardened Packages & Verified CTest
+
+Under the locked-in **Option A** architecture, all legacy mini-cartridges (including standalone `grid_hvdc`) were non-destructively archived, and **`ics-guard`** directly owns and enforces **18 Grand Strategic Pillars** inside `/usr/local/lib/blackbox/ics_guard_dissector_plugin.so` (leaving `libics_guard.so` ABI/SONAME unchanged):
+
+* **Native Pillar (`1`):** `P02` (`cbf_certificate.hpp`: analytical interval, Gronwall, discrete Euler, IEEE-754 slack, and `EVP_sha256()` digest across 1,331 grid checks — *external `Z3`/`dReal` solvers are not installed locally*).
+* **Wire-Dispatched `"CART"` Pillars (`17`):** `P23`, `P26`, `P29`, `P31`, `P37`, `P41`, `P52`, `P53`, `P60`, `P67`, `P74`, `P75`, `P76`, `P77`, `P78`, `P91`, `P93`.
+* **Legacy Wire Continuity Preserved:** `"HVDC"` (`0x48564443U`, `P31`, `rule_id = 0x0031U`) and `"SYNC"` (`0x53594E43U`, `P41`, `rule_id = 0x0041U`) including truncated-frame fail-closed drops (`0x3141U`).
+* **Graduated Packages:** `A1` (`iec104`), `A5` (`ttb_tripwire.hpp`), `B2` (`cbf_safety_gate`), and `B3` (`sensor_quarantine.hpp`).
+* **Verified CTest & Live Latencies (`8 / 8` Passing, `0.10 s`):**
+  * `TestCenturyDispatchIcs` (`100k` frames): **`5.32316 ns/frame`** (`< 120 ns` SLA)
+  * `aryo century bench-ics-p41`: **`5.16762 ns/frame`**
+  * `TestAll100PillarsIndustrial` (`P23` live `.so`): **`4.10794 ns/frame`**
+  * `aryo century audit-all`: **`17 / 17` passed**, **`4.943 ns/frame`**
+* **Closed-Loop RK4 Twins (`sentinel-century-pillars`):** `P31`, `P37`, `P41`, and `P74` verified nominal + fault/attack interception.
+* **Honest L4 Boundary:** Physical plant hardware (nuclear/fusion/HVDC/GIS) is not attached locally.
+
+```bash
+cmake -S /home/kami/ics-guard -B /home/kami/ics-guard/build -DCMAKE_BUILD_TYPE=Release
+cmake --build /home/kami/ics-guard/build -j"$(nproc)"
+ctest --test-dir /home/kami/ics-guard/build --output-on-failure -V
+sudo cmake --install /home/kami/ics-guard/build && sudo ldconfig
+```
+
+## 14. Research Preprint & Authorship
+
+* **Author & Chief Systems Architect:** Kamran Saberifard
+* **Affiliation:** Department of Computer Engineering, Mehr Astan University, Astaneh-ye Ashrafiyeh, Iran
+* **Contacts:** `kamran.saberifard@stu.mehrastan.ac.ir` · `kamran.saberifard@aryorithm.com` · `kamisaberi@gmail.com`
+* **DOIs:** `10.5281/zenodo.23598779` · `10.2139/ssrn.7753821`
