@@ -60,7 +60,6 @@ int main() {
     const double qnan = std::numeric_limits<double>::quiet_NaN();
 
     // 1. Owned P41 & P31 CART pass (score == 0)
-    // 1. Owned P41 & P31 CART pass (score == 0)
     auto p41_ok = make_cart_frame(41U, {2.0, 0.01, 1.0});
     const SentinelRawPacket pkt41_ok = wrap_pkt(p41_ok.data(), p41_ok.size());
     const auto res41_ok = desc->dissect_fn(&pkt41_ok);
