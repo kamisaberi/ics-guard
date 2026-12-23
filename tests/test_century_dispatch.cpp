@@ -120,7 +120,7 @@ int main() {
     const SentinelRawPacket psp = wrap_pkt(short_payload.data(), short_payload.size());
     REQUIRE(desc->dissect_fn(&psp).verdict == SENTINEL_VERDICT_KERNEL_DROP);
 
-    // 5. Legacy HVDC (P31) & SYNC (P41) frames preserved
+    // 5. Legacy HVDC (P31) & SYNC (P41) frames preserved (LE magic bytes)
     std::array<uint8_t, 28> sync_ok{};
     std::memcpy(sync_ok.data(), &kMagicSync, 4U);
     const double s_ok[3] = {2.0, 0.01, 1.0};
@@ -136,7 +136,7 @@ int main() {
     const auto rsbad = desc->dissect_fn(&psbad);
     REQUIRE(rsbad.verdict == SENTINEL_VERDICT_KERNEL_DROP && rsbad.rule_id == 0x0041U);
 
-    const std::array<uint8_t, 4> sync_trunc = {'S', 'Y', 'N', 'C'};
+    const std::array<uint8_t, 4> sync_trunc = {0x43, 0x4E, 0x59, 0x53}; // 0x53594E43 LE
     const SentinelRawPacket pstr = wrap_pkt(sync_trunc.data(), sync_trunc.size(), 17U);
     REQUIRE(desc->dissect_fn(&pstr).verdict == SENTINEL_VERDICT_KERNEL_DROP);
 
@@ -153,7 +153,7 @@ int main() {
     const auto rhnan = desc->dissect_fn(&phnan);
     REQUIRE(rhnan.verdict == SENTINEL_VERDICT_KERNEL_DROP && rhnan.rule_id == 0x0031U);
 
-    const std::array<uint8_t, 4> hvdc_trunc = {'H', 'V', 'D', 'C'};
+    const std::array<uint8_t, 4> hvdc_trunc = {0x43, 0x44, 0x56, 0x48}; // 0x48564443 LE
     const SentinelRawPacket phtr = wrap_pkt(hvdc_trunc.data(), hvdc_trunc.size(), 17U);
     REQUIRE(desc->dissect_fn(&phtr).verdict == SENTINEL_VERDICT_KERNEL_DROP);
 
