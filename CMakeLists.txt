@@ -253,3 +253,7 @@ configure_file(
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ics_guard.pc
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
 )
+
+
+add_test(NAME TestAryoIcsCentury COMMAND $<TARGET_FILE:aryo-ics> verify-century)
+add_test(NAME TestAryoIcsOnnx COMMAND $<TARGET_FILE:aryo-ics> verify-onnx)
