@@ -5,11 +5,8 @@
 #include <stdint.h>
 
 #ifdef __CPROVER
-// Exact IEEE-754 finiteness check without GCC __builtin_isfinite no-body warnings
-#ifdef isfinite
-#undef isfinite
-#endif
-#define isfinite(x) (((double)(x) - (double)(x)) == 0.0)
+// Override GCC builtin directly so <math.h> inside plant_ode.c maps cleanly to exact IEEE-754 finiteness
+#define __builtin_isfinite(x) (((double)(x) - (double)(x)) == 0.0)
 #endif
 
 // Directly check production plant_ode.c under CBMC bounds/pointer/overflow checks
