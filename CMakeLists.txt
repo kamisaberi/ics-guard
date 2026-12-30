@@ -257,3 +257,33 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ics_guard.pc
 
 add_test(NAME TestAryoIcsCentury COMMAND $<TARGET_FILE:aryo-ics> verify-century)
 add_test(NAME TestAryoIcsOnnx COMMAND $<TARGET_FILE:aryo-ics> verify-onnx)
+
+
+
+# --- L4 Formal Verification CTest Targets (CBMC + Z3) ---
+find_program(CBMC_BIN cbmc)
+find_program(Z3_BIN z3)
+find_package(Python3 COMPONENTS Interpreter QUIET)
+
+if(CBMC_BIN)
+    add_test(
+        NAME TestCbmcIcsFormal
+        COMMAND ${CBMC_BIN}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/formal/cbmc_ics_proof.c
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/defense/plant_ode.c
+            -I ${CMAKE_CURRENT_SOURCE_DIR}/include
+            --bounds-check
+            --pointer-check
+            --signed-overflow-check
+            --undefined-shift-check
+            --unwind 66
+            --unwinding-assertions
+    )
+endif()
+
+if(Z3_BIN AND Python3_FOUND)
+    add_test(
+        NAME TestZ3IcsFormal
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/formal/z3_ics_proof.py
+    )
+endif()
