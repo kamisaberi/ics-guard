@@ -270,7 +270,6 @@ if(CBMC_BIN)
         NAME TestCbmcIcsFormal
         COMMAND ${CBMC_BIN}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/formal/cbmc_ics_proof.c
-            ${CMAKE_CURRENT_SOURCE_DIR}/src/defense/plant_ode.c
             -I ${CMAKE_CURRENT_SOURCE_DIR}/include
             --bounds-check
             --pointer-check
