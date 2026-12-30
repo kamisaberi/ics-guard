@@ -269,6 +269,7 @@ if(CBMC_BIN)
     add_test(
         NAME TestCbmcIcsFormal
         COMMAND ${CBMC_BIN}
+            -DCB_FORMAL_CBMC=1
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/formal/cbmc_ics_proof.c
             -I ${CMAKE_CURRENT_SOURCE_DIR}/include
             --bounds-check
@@ -279,6 +280,7 @@ if(CBMC_BIN)
             --unwinding-assertions
     )
 endif()
+
 
 if(Z3_BIN AND Python3_FOUND)
     add_test(
